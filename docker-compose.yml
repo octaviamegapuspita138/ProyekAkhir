@@ -1,0 +1,32 @@
+services:
+  backend:
+    build: .
+    container_name: rag-backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      TZ: Asia/Jakarta
+      QDRANT_URL: http://qdrant:6333
+      APP_USERNAME: ${APP_USERNAME:-admin}
+      APP_PASSWORD: ${APP_PASSWORD:-admin123}
+      AUTH_SECRET: ${AUTH_SECRET:-change-me-local-auth-secret}
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    depends_on:
+      - qdrant
+    restart: unless-stopped
+
+  qdrant:
+    environment:
+      TZ: Asia/Jakarta
+    image: qdrant/qdrant:v1.15.5
+    container_name: qdrant-local
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - ./qdrant_storage:/qdrant/storage
+    restart: unless-stopped

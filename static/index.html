@@ -1,0 +1,2247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAG Chatbot Skripsi</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --ink: #111827;
+      --muted: #64748b;
+      --line: #d8e2f0;
+      --blue: #2563eb;
+      --cyan: #0891b2;
+      --green: #16a34a;
+      --pink: #db2777;
+      --amber: #d97706;
+      --violet: #7c3aed;
+      --coral: #f97316;
+      --teal: #0d9488;
+      --panel: #ffffff;
+      --soft-blue: #eaf2ff;
+      --soft-cyan: #e7fbff;
+      --soft-pink: #fff0f6;
+      --soft-amber: #fff7ed;
+      --shadow: 0 24px 70px rgba(31, 41, 55, 0.18);
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(115deg, rgba(37, 99, 235, 0.12) 0 12%, transparent 12% 34%, rgba(249, 115, 22, 0.10) 34% 44%, transparent 44%),
+        linear-gradient(90deg, rgba(124, 58, 237, 0.08) 1px, transparent 1px),
+        linear-gradient(rgba(8, 145, 178, 0.08) 1px, transparent 1px),
+        linear-gradient(135deg, #eef6ff 0%, #f8fafc 38%, #fff7ed 68%, #fff0f6 100%);
+      background-size: auto, 36px 36px, 36px 36px, auto;
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::before {
+      width: 420px;
+      height: 420px;
+      right: -160px;
+      top: -170px;
+      background:
+        repeating-linear-gradient(45deg, rgba(219, 39, 119, 0.18) 0 10px, transparent 10px 22px);
+      transform: rotate(8deg);
+      clip-path: polygon(12% 0, 100% 18%, 82% 100%, 0 78%);
+    }
+
+    body::after {
+      width: 360px;
+      height: 220px;
+      left: 235px;
+      bottom: -110px;
+      background:
+        linear-gradient(135deg, rgba(22, 163, 74, 0.16), rgba(8, 145, 178, 0.10));
+      clip-path: polygon(0 30%, 100% 0, 82% 82%, 14% 100%);
+    }
+
+    .sidebar {
+      width: 306px;
+      background:
+        linear-gradient(155deg, rgba(37, 99, 235, 0.44), transparent 34%),
+        linear-gradient(32deg, rgba(219, 39, 119, 0.32), transparent 42%),
+        linear-gradient(215deg, rgba(249, 115, 22, 0.25), transparent 44%),
+        #0f172a;
+      color: white;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      z-index: 1;
+    }
+
+    .sidebar::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+        linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        repeating-linear-gradient(135deg, transparent 0 18px, rgba(255, 255, 255, 0.04) 18px 20px);
+      background-size: 30px 30px, 30px 30px, auto;
+      pointer-events: none;
+    }
+
+    .sidebar::after {
+      content: "";
+      position: absolute;
+      width: 230px;
+      height: 170px;
+      right: -70px;
+      bottom: 80px;
+      background: linear-gradient(135deg, rgba(253, 230, 138, 0.20), rgba(103, 232, 249, 0.12));
+      clip-path: polygon(20% 0, 100% 14%, 78% 100%, 0 74%);
+      transform: rotate(-10deg);
+    }
+
+    .sidebar > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-mark {
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      margin-bottom: 16px;
+      background: #ffffff;
+      box-shadow: 0 18px 40px rgba(8, 145, 178, 0.36);
+      overflow: hidden;
+      border: 4px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .brand-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 4px;
+    }
+
+    .sidebar h2 {
+      font-size: 24px;
+      margin: 0 0 10px;
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+
+    .sidebar p {
+      font-size: 13px;
+      color: #d7e4f5;
+      margin: 0 0 24px;
+      line-height: 1.4;
+    }
+
+    .menu-btn {
+      width: 100%;
+      padding: 14px 15px;
+      margin-bottom: 11px;
+      border: none;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e5e7eb;
+      text-align: left;
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .menu-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 5px;
+      background: transparent;
+      transition: background 0.18s ease;
+    }
+
+    .menu-btn.active,
+    .menu-btn:hover {
+      background: linear-gradient(135deg, #2563eb, #0891b2 52%, #16a34a);
+      color: white;
+      border-color: rgba(255, 255, 255, 0.24);
+      transform: translateX(4px);
+      box-shadow: 0 14px 28px rgba(37, 99, 235, 0.30);
+    }
+
+    .menu-btn.active::before,
+    .menu-btn:hover::before {
+      background: #fde68a;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 14px;
+      border-radius: 16px;
+      color: #eaf2ff;
+      background:
+        linear-gradient(135deg, rgba(15, 23, 42, 0.62), rgba(37, 99, 235, 0.24)),
+        rgba(15, 23, 42, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .main {
+      flex: 1;
+      padding: 26px;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+    }
+
+    .page {
+      display: none;
+      height: 100%;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .card {
+      height: 100%;
+      background: rgba(255, 255, 255, 0.86);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-header {
+      padding: 22px 26px;
+      background:
+        linear-gradient(135deg, rgba(37, 99, 235, 0.96), rgba(8, 145, 178, 0.92) 48%, rgba(124, 58, 237, 0.88)),
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0 10px, transparent 10px 22px),
+        #1f2937;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      position: relative;
+    }
+
+    .card-header::after {
+      content: "";
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: 0;
+      height: 5px;
+      background: linear-gradient(90deg, #fde68a, #fb7185, #93c5fd, #67e8f9, #86efac);
+    }
+
+    .card-header h1 {
+      margin: 0;
+      font-size: 25px;
+      letter-spacing: 0;
+    }
+
+    .card-header p {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: #dff7ff;
+    }
+
+    .header-pill {
+      flex: 0 0 auto;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    /* Chat */
+    .chat-card {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-box {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+      background:
+        linear-gradient(135deg, rgba(37, 99, 235, 0.08), transparent 30%),
+        linear-gradient(315deg, rgba(249, 115, 22, 0.08), transparent 34%),
+        radial-gradient(circle at 18px 18px, rgba(37, 99, 235, 0.11) 2px, transparent 2px),
+        linear-gradient(90deg, rgba(13, 148, 136, 0.06) 1px, transparent 1px),
+        linear-gradient(#f8fbff 0%, #ffffff 50%, #fff8fb 100%);
+      background-size: auto, auto, 32px 32px, 64px 64px, auto;
+    }
+
+    .message-row {
+      display: flex;
+      margin-bottom: 16px;
+      gap: 9px;
+      align-items: flex-end;
+    }
+
+    .message-row.user {
+      justify-content: flex-end;
+    }
+
+    .message-row.bot {
+      justify-content: flex-start;
+    }
+
+    .message-row.bot::before,
+    .message-row.user::after {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      color: white;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.16);
+      flex: 0 0 auto;
+    }
+
+    .message-row.bot::before {
+      content: "AI";
+      background: linear-gradient(135deg, var(--teal), var(--blue));
+    }
+
+    .message-row.user::after {
+      content: "ME";
+      background: linear-gradient(135deg, var(--pink), var(--coral));
+    }
+
+    .message {
+      max-width: 75%;
+      padding: 14px 16px;
+      border-radius: 20px;
+      line-height: 1.62;
+      font-size: 15px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.10);
+    }
+
+    .message.user {
+      background: linear-gradient(135deg, #2563eb, #db2777 58%, #f97316);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message.bot {
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.98)),
+        #ffffff;
+      color: #111827;
+      border: 1px solid var(--line);
+      border-bottom-left-radius: 4px;
+    }
+
+    .meta {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #475569;
+      border-top: 1px dashed #cbd5e1;
+      padding-top: 9px;
+      background: rgba(234, 242, 255, 0.62);
+      margin-left: -4px;
+      margin-right: -4px;
+      margin-bottom: -4px;
+      padding-left: 8px;
+      padding-right: 8px;
+      padding-bottom: 6px;
+      border-radius: 12px;
+    }
+
+    .image-grid {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .image-grid img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      background: #f3f4f6;
+    }
+
+    .chat-input-area {
+      padding: 17px;
+      background:
+        linear-gradient(90deg, #ffffff, #f8fbff 55%, #fff7ed);
+      border-top: 1px solid var(--line);
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    textarea {
+      flex: 1;
+      height: 52px;
+      max-height: 130px;
+      resize: none;
+      padding: 13px 14px;
+      border-radius: 16px;
+      border: 1px solid #cbd5e1;
+      font-size: 15px;
+      outline: none;
+      font-family: Arial, sans-serif;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 10px 26px rgba(15, 23, 42, 0.06);
+    }
+
+    textarea:focus {
+      border-color: #0891b2;
+      box-shadow: 0 0 0 4px rgba(8, 145, 178, 0.13), 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    button.primary {
+      height: 52px;
+      padding: 0 22px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #2563eb, #0891b2 48%, #16a34a);
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+      font-weight: 700;
+      box-shadow: 0 14px 28px rgba(37, 99, 235, 0.30);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    button.primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 34px rgba(37, 99, 235, 0.34);
+    }
+
+    button.primary:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .typing {
+      font-style: italic;
+      color: #475569;
+      background: #f8fafc;
+    }
+
+    .welcome {
+      color: #334155;
+      font-size: 14px;
+      max-width: 720px;
+      margin: 10px auto 0;
+      padding: 26px;
+      border-radius: 24px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(234, 242, 255, 0.88) 56%, rgba(255, 247, 237, 0.86)),
+        white;
+      border: 1px solid rgba(219, 227, 239, 0.96);
+      box-shadow: 0 22px 54px rgba(15, 23, 42, 0.12);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .welcome::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--blue), var(--cyan), var(--green), var(--amber), var(--pink));
+    }
+
+    .welcome-title {
+      margin: 0 0 8px;
+      color: #172033;
+      font-size: 25px;
+      font-weight: 800;
+    }
+
+    .welcome-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .welcome-metric {
+      padding: 11px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(216, 226, 240, 0.96);
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.06);
+    }
+
+    .welcome-metric strong {
+      display: block;
+      color: #172033;
+      font-size: 14px;
+      margin-bottom: 3px;
+    }
+
+    .welcome-metric span {
+      color: #64748b;
+      font-size: 12px;
+    }
+
+    .prompt-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .prompt-chip {
+      padding: 13px;
+      border-radius: 16px;
+      border: 1px solid #d8e2f0;
+      color: #334155;
+      background: linear-gradient(180deg, #ffffff, #f8fafc);
+      text-align: left;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.06);
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .prompt-chip:hover {
+      transform: translateY(-2px);
+      border-color: #67e8f9;
+      background: linear-gradient(135deg, var(--soft-blue), var(--soft-cyan));
+    }
+
+    /* Ingest */
+    .content {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+      background:
+        linear-gradient(135deg, rgba(37, 99, 235, 0.08), transparent 42%),
+        linear-gradient(315deg, rgba(219, 39, 119, 0.07), transparent 44%),
+        repeating-linear-gradient(90deg, transparent 0 26px, rgba(8, 145, 178, 0.05) 26px 27px),
+        #f8fafc;
+    }
+
+    .upload-box {
+      background:
+        linear-gradient(135deg, rgba(234, 242, 255, 0.96), rgba(255, 247, 237, 0.96) 46%, rgba(255, 240, 246, 0.96)),
+        white;
+      border: 2px dashed #38bdf8;
+      border-radius: 24px;
+      padding: 28px;
+      text-align: center;
+      margin-bottom: 20px;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.10);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .upload-box::before {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 18px;
+      pointer-events: none;
+    }
+
+    .upload-box h2 {
+      margin: 0 0 8px;
+      color: #172033;
+      font-size: 23px;
+    }
+
+    .upload-box p {
+      max-width: 680px;
+      margin: 0 auto 8px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .file-tags {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 16px 0 4px;
+    }
+
+    .format-help {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 760px;
+      margin: 14px auto 4px;
+      text-align: left;
+    }
+
+    .format-help-item {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.74);
+      border: 1px solid rgba(216, 226, 240, 0.92);
+      color: #334155;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .format-help-item strong {
+      display: block;
+      color: #172033;
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+
+    .file-tag {
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid #d8e2f0;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    .file-tag:nth-child(1) {
+      color: #1d4ed8;
+      background: #eaf2ff;
+    }
+
+    .file-tag:nth-child(2) {
+      color: #be123c;
+      background: #fff0f6;
+    }
+
+    .file-tag:nth-child(3) {
+      color: #047857;
+      background: #ecfdf5;
+    }
+
+    .file-tag:nth-child(4) {
+      color: #c2410c;
+      background: #fff7ed;
+    }
+
+    input[type="file"] {
+      margin: 16px 0;
+      padding: 10px;
+      background: white;
+      border: 1px solid #d8e2f0;
+      border-radius: 14px;
+    }
+
+    .log-box {
+      background:
+        linear-gradient(135deg, rgba(37, 99, 235, 0.13), transparent 45%),
+        #0f172a;
+      color: #dbeafe;
+      border-radius: 18px;
+      padding: 16px;
+      min-height: 220px;
+      max-height: 360px;
+      white-space: pre-wrap;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      overflow-y: auto;
+      overflow-x: auto;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      box-shadow: 0 16px 34px rgba(15, 23, 42, 0.18);
+    }
+
+    /* Knowledge */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .summary-card {
+      background:
+        linear-gradient(180deg, #ffffff, #f8fafc),
+        white;
+      border-radius: 20px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      box-shadow: 0 16px 34px rgba(15, 23, 42, 0.09);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .summary-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 4px;
+      background: linear-gradient(90deg, var(--blue), var(--cyan), var(--green), var(--amber), var(--pink));
+    }
+
+    .summary-card:nth-child(1)::before {
+      background: linear-gradient(90deg, var(--violet), var(--blue));
+    }
+
+    .summary-card:nth-child(2)::before {
+      background: linear-gradient(90deg, var(--teal), var(--green));
+    }
+
+    .summary-card:nth-child(3)::before {
+      background: linear-gradient(90deg, var(--amber), var(--pink));
+    }
+
+    .summary-card h3 {
+      margin: 0;
+      font-size: 14px;
+      color: #6b7280;
+    }
+
+    .summary-card p {
+      margin: 8px 0 0;
+      font-size: 27px;
+      font-weight: bold;
+      color: var(--ink);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 16px 34px rgba(15, 23, 42, 0.09);
+      border: 1px solid var(--line);
+    }
+
+    th, td {
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      font-size: 14px;
+    }
+
+    th {
+      background: linear-gradient(135deg, #eaf2ff, #e7fbff);
+      color: #0f3b78;
+      font-weight: 800;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #fbfdff;
+    }
+
+    tbody tr:hover {
+      background: #fff7ed;
+    }
+
+    .small-btn {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2563eb, #0891b2 56%, #16a34a);
+      color: white;
+      cursor: pointer;
+      margin-bottom: 14px;
+      font-weight: 700;
+      box-shadow: 0 12px 24px rgba(37, 99, 235, 0.26);
+    }
+
+    .danger-btn {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #dc2626, #f97316);
+      color: white;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .action-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      padding: 8px 11px;
+      border: none;
+      border-radius: 14px;
+      color: white;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 34px;
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.12);
+    }
+
+    .action-btn.reingest {
+      background: linear-gradient(135deg, #2563eb, #0891b2);
+    }
+
+    .action-btn.transcript {
+      background: linear-gradient(135deg, #16a34a, #0d9488);
+    }
+
+    .action-btn:disabled,
+    .action-btn.disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+      pointer-events: none;
+      box-shadow: none;
+    }
+
+    .danger-btn:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    /* Light Tech Theme */
+    :root {
+      --ink: #102033;
+      --muted: #5c708e;
+      --line: rgba(76, 111, 155, 0.16);
+      --blue: #2563eb;
+      --cyan: #0891b2;
+      --green: #059669;
+      --pink: #db2777;
+      --amber: #fbbf24;
+      --violet: #7c3aed;
+      --coral: #f97316;
+      --teal: #0d9488;
+      --panel: rgba(255, 255, 255, 0.88);
+      --soft-blue: rgba(56, 189, 248, 0.16);
+      --soft-cyan: rgba(34, 211, 238, 0.14);
+      --soft-pink: rgba(244, 114, 182, 0.13);
+      --soft-amber: rgba(251, 191, 36, 0.14);
+      --shadow: 0 28px 80px rgba(36, 50, 78, 0.16);
+    }
+
+    body {
+      color: #102033;
+      background:
+        radial-gradient(circle at 18% 16%, rgba(56, 189, 248, 0.20), transparent 30%),
+        radial-gradient(circle at 82% 12%, rgba(124, 58, 237, 0.13), transparent 30%),
+        linear-gradient(90deg, rgba(14, 116, 144, 0.08) 1px, transparent 1px),
+        linear-gradient(rgba(14, 116, 144, 0.06) 1px, transparent 1px),
+        linear-gradient(135deg, #eef8ff 0%, #f8fbff 45%, #f4f0ff 100%);
+      background-size: auto, auto, 42px 42px, 42px 42px, auto;
+    }
+
+    body::before {
+      width: 540px;
+      height: 540px;
+      right: -180px;
+      top: -220px;
+      background:
+        linear-gradient(135deg, rgba(34, 211, 238, 0.24), rgba(124, 58, 237, 0.13)),
+        repeating-linear-gradient(45deg, rgba(14, 116, 144, 0.12) 0 1px, transparent 1px 18px);
+      border: 1px solid rgba(14, 116, 144, 0.12);
+      clip-path: polygon(20% 0, 100% 18%, 82% 100%, 4% 80%);
+    }
+
+    body::after {
+      width: 460px;
+      height: 260px;
+      left: 230px;
+      bottom: -130px;
+      background:
+        linear-gradient(135deg, rgba(13, 148, 136, 0.13), rgba(56, 189, 248, 0.08)),
+        repeating-linear-gradient(90deg, rgba(14, 116, 144, 0.13) 0 1px, transparent 1px 18px);
+      border: 1px solid rgba(13, 148, 136, 0.10);
+    }
+
+    .sidebar {
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(238, 248, 255, 0.92)),
+        #ffffff;
+      color: #102033;
+      border-right: 1px solid rgba(76, 111, 155, 0.15);
+      box-shadow: 20px 0 70px rgba(36, 50, 78, 0.10);
+    }
+
+    .sidebar::before {
+      background:
+        linear-gradient(90deg, rgba(14, 116, 144, 0.08) 1px, transparent 1px),
+        linear-gradient(rgba(14, 116, 144, 0.06) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: linear-gradient(180deg, #000, transparent 92%);
+    }
+
+    .sidebar::after {
+      background:
+        radial-gradient(circle, rgba(56, 189, 248, 0.22), transparent 58%);
+      filter: blur(12px);
+    }
+
+    .brand-mark {
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1px solid rgba(14, 116, 144, 0.20);
+      box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.10), 0 20px 48px rgba(34, 211, 238, 0.16);
+    }
+
+    .sidebar h2 {
+      color: #102033;
+    }
+
+    .sidebar p,
+    .sidebar-footer {
+      color: #5c708e;
+    }
+
+    .menu-btn {
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(76, 111, 155, 0.15);
+      color: #36516f;
+    }
+
+    .menu-btn.active,
+    .menu-btn:hover {
+      background:
+        linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(124, 58, 237, 0.12)),
+        rgba(255, 255, 255, 0.92);
+      color: #0f3b78;
+      border-color: rgba(14, 116, 144, 0.28);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.18), 0 18px 42px rgba(14, 116, 144, 0.12);
+    }
+
+    .menu-btn.active::before,
+    .menu-btn:hover::before {
+      background: linear-gradient(180deg, #22d3ee, #8b5cf6);
+    }
+
+    .sidebar-footer {
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid rgba(76, 111, 155, 0.16);
+      border-radius: 12px;
+    }
+
+    .main {
+      padding: 22px;
+    }
+
+    .card {
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.91), rgba(245, 250, 255, 0.88)),
+        rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(76, 111, 155, 0.16);
+      border-radius: 18px;
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(20px);
+    }
+
+    .card-header {
+      background:
+        linear-gradient(135deg, rgba(37, 99, 235, 0.95), rgba(8, 145, 178, 0.90) 54%, rgba(124, 58, 237, 0.84)),
+        #2563eb;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.26);
+      color: #ffffff;
+    }
+
+    .card-header::after {
+      left: 26px;
+      right: 26px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #22d3ee, #8b5cf6, transparent);
+    }
+
+    .card-header p {
+      color: #dff7ff;
+    }
+
+    .header-pill {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(255, 255, 255, 0.34);
+      color: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 0 32px rgba(34, 211, 238, 0.12);
+    }
+
+    .chat-box,
+    .content {
+      background:
+        radial-gradient(circle at 18% 0%, rgba(56, 189, 248, 0.13), transparent 25%),
+        radial-gradient(circle at 80% 90%, rgba(124, 58, 237, 0.09), transparent 30%),
+        radial-gradient(circle at 22px 22px, rgba(14, 116, 144, 0.16) 1.5px, transparent 1.5px),
+        rgba(248, 252, 255, 0.72);
+      background-size: auto, auto, 40px 40px, auto;
+    }
+
+    .message-row.bot::before,
+    .message-row.user::after {
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.16);
+    }
+
+    .message-row.bot::before {
+      background: linear-gradient(135deg, #0f766e, #0284c7);
+    }
+
+    .message-row.user::after {
+      background: linear-gradient(135deg, #7c3aed, #db2777);
+    }
+
+    .message {
+      border-radius: 16px;
+      box-shadow: 0 18px 42px rgba(36, 50, 78, 0.12);
+    }
+
+    .message.bot {
+      color: #172033;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(76, 111, 155, 0.16);
+    }
+
+    .message.user {
+      background: linear-gradient(135deg, #2563eb, #7c3aed 58%, #db2777);
+      border: 1px solid rgba(216, 180, 254, 0.25);
+    }
+
+    .meta {
+      color: #5c708e;
+      background: rgba(234, 246, 255, 0.72);
+      border-top-color: rgba(76, 111, 155, 0.16);
+    }
+
+    .welcome,
+    .upload-box,
+    .summary-card,
+    table {
+      color: #172033;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(245, 250, 255, 0.90)),
+        rgba(255, 255, 255, 0.90);
+      border: 1px solid rgba(76, 111, 155, 0.16);
+      border-radius: 16px;
+      box-shadow: 0 20px 54px rgba(36, 50, 78, 0.13);
+    }
+
+    .welcome::before,
+    .summary-card::before {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #22d3ee, #8b5cf6, transparent);
+    }
+
+    .welcome-title,
+      .upload-box h2,
+      .summary-card p {
+      color: #102033;
+    }
+
+    .welcome-metric,
+    .prompt-chip,
+    input[type="file"] {
+      color: #172033;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(76, 111, 155, 0.15);
+      border-radius: 12px;
+      box-shadow: none;
+    }
+
+    .welcome-metric strong {
+      color: #102033;
+    }
+
+    .welcome-metric span,
+    .upload-box p,
+    .summary-card h3 {
+      color: #5c708e;
+    }
+
+    .prompt-chip:hover {
+      background: rgba(56, 189, 248, 0.13);
+      border-color: rgba(14, 116, 144, 0.28);
+    }
+
+    .file-tag {
+      color: #0f3b78 !important;
+      background: rgba(234, 246, 255, 0.92) !important;
+      border: 1px solid rgba(14, 116, 144, 0.18);
+      border-radius: 10px;
+    }
+
+    .format-help-item {
+      background: rgba(255, 255, 255, 0.70);
+      border: 1px solid rgba(76, 111, 155, 0.15);
+      color: #5c708e;
+    }
+
+    .format-help-item strong {
+      color: #102033;
+    }
+
+    .chat-input-area {
+      background: rgba(255, 255, 255, 0.88);
+      border-top: 1px solid rgba(76, 111, 155, 0.16);
+    }
+
+    textarea {
+      color: #102033;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(76, 111, 155, 0.20);
+      border-radius: 12px;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    textarea::placeholder {
+      color: #7b8da8;
+    }
+
+    textarea:focus {
+      border-color: rgba(34, 211, 238, 0.72);
+      box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.11), 0 0 32px rgba(34, 211, 238, 0.10);
+    }
+
+    button.primary,
+    .small-btn {
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7, #2563eb 48%, #7c3aed);
+      box-shadow: 0 16px 36px rgba(37, 99, 235, 0.28);
+    }
+
+    button.primary:hover:not(:disabled),
+    .small-btn:hover {
+      box-shadow: 0 18px 42px rgba(34, 211, 238, 0.24);
+    }
+
+    .log-box {
+      color: #b7f7dc;
+      background:
+        linear-gradient(135deg, rgba(34, 211, 238, 0.08), transparent 42%),
+        #020617;
+      border: 1px solid rgba(52, 211, 153, 0.18);
+      border-radius: 14px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03), 0 18px 48px rgba(0, 0, 0, 0.34);
+    }
+
+    th {
+      color: #0f3b78;
+      background: rgba(226, 246, 255, 0.92);
+      border-bottom: 1px solid rgba(76, 111, 155, 0.16);
+    }
+
+    td {
+      color: #334155;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid rgba(76, 111, 155, 0.12);
+    }
+
+    tbody tr:nth-child(even) {
+      background: rgba(244, 249, 255, 0.86);
+    }
+
+    tbody tr:hover {
+      background: rgba(226, 246, 255, 0.86);
+    }
+
+    .action-btn,
+    .danger-btn {
+      border-radius: 10px;
+    }
+
+
+
+    .login-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 20% 14%, rgba(34, 211, 238, 0.22), transparent 28%),
+        radial-gradient(circle at 78% 12%, rgba(124, 58, 237, 0.15), transparent 30%),
+        linear-gradient(90deg, rgba(14, 116, 144, 0.08) 1px, transparent 1px),
+        linear-gradient(rgba(14, 116, 144, 0.06) 1px, transparent 1px),
+        linear-gradient(135deg, #eef8ff 0%, #f8fbff 45%, #f4f0ff 100%);
+      background-size: auto, auto, 42px 42px, 42px 42px, auto;
+    }
+
+    .login-panel {
+      width: min(440px, 100%);
+      padding: 30px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(76, 111, 155, 0.18);
+      box-shadow: 0 28px 80px rgba(36, 50, 78, 0.18);
+      backdrop-filter: blur(20px);
+    }
+
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .login-brand img {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      padding: 5px;
+      border-radius: 14px;
+      background: white;
+      border: 1px solid rgba(14, 116, 144, 0.20);
+      box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.10);
+    }
+
+    .login-brand h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.15;
+      color: #102033;
+    }
+
+    .login-brand p {
+      margin: 5px 0 0;
+      font-size: 13px;
+      color: #5c708e;
+    }
+
+    .field-label {
+      display: grid;
+      gap: 7px;
+      color: #36516f;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .login-input {
+      width: 100%;
+      height: 48px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(76, 111, 155, 0.20);
+      background: rgba(255, 255, 255, 0.92);
+      color: #102033;
+      font-size: 15px;
+      outline: none;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+
+    .login-input:focus {
+      border-color: rgba(34, 211, 238, 0.72);
+      box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.11);
+    }
+
+    .login-error {
+      min-height: 18px;
+      color: #dc2626;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .logout-btn {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 10px;
+      color: white;
+      background: linear-gradient(135deg, #dc2626, #f97316);
+      cursor: pointer;
+      font-weight: 800;
+      width: 100%;
+    }
+
+    body:not(.is-authenticated) .sidebar,
+    body:not(.is-authenticated) .main {
+      display: none;
+    }
+
+    body.is-authenticated .login-screen {
+      display: none;
+    }
+
+    @media (max-width: 800px) {
+      body {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 12px;
+      }
+
+      .sidebar h2,
+      .sidebar p,
+      .brand-mark,
+      .sidebar-footer {
+        display: none;
+      }
+
+      .menu-btn {
+        white-space: nowrap;
+        margin-bottom: 0;
+      }
+
+      .main {
+        height: calc(100vh - 76px);
+        padding: 12px;
+      }
+
+      .card {
+        border-radius: 18px;
+      }
+
+      .card-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .message {
+        max-width: 88%;
+      }
+
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .image-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .prompt-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .format-help {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <section id="loginScreen" class="login-screen">
+    <div class="login-panel">
+      <div class="login-brand">
+        <img src="/static/ugm-logo.png" alt="Logo UGM" />
+        <div>
+          <h1>Login Chatbot Proyek Akhir Octavia</h1>
+          <p>Masuk untuk mengakses chatbot dan knowledge.</p>
+        </div>
+      </div>
+
+      <form id="loginForm" class="login-form">
+        <label class="field-label">
+          Username
+          <input id="usernameInput" class="login-input" type="text" autocomplete="username" required />
+        </label>
+        <label class="field-label">
+          Password
+          <input id="passwordInput" class="login-input" type="password" autocomplete="current-password" required />
+        </label>
+        <div id="loginError" class="login-error"></div>
+        <button id="loginBtn" class="primary" type="submit">Masuk</button>
+      </form>
+    </div>
+  </section>
+
+  <aside class="sidebar">
+    <div>
+      <div class="brand-mark">
+        <img src="/static/ugm-logo.png" alt="Logo UGM" />
+      </div>
+      <h2>Chatbot Proyek Akhir Octavia Mega Puspita</h2>
+      <p>Workspace untuk pencarian dokumen, ingest data, dan evaluasi jawaban berbasis vector.</p>
+    </div>
+
+    <button class="menu-btn active" onclick="showPage('chat', this)">Chatbot</button>
+    <button class="menu-btn" onclick="showPage('ingest', this)">Ingest Dokumen</button>
+    <button class="menu-btn" onclick="showPage('knowledge', this); loadKnowledgeBase();">Knowledge Base</button>
+    <button class="menu-btn" onclick="showPage('history', this); loadTestingHistory();">Riwayat Pengujian</button>
+    
+    <div class="sidebar-footer">
+      <div id="userInfo">Login aktif</div>
+      Connected to retrieval pipeline, vector store, dan audit log pengujian.
+      <button class="logout-btn" onclick="logout()">Keluar</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- CHAT PAGE -->
+    <section id="chatPage" class="page active">
+      <div class="card chat-card">
+        <div class="card-header">
+          <div>
+            <h1>Chatbot</h1>
+            <p>Ajukan pertanyaan dan telusuri jawaban dari dokumen yang sudah di-vectorize.</p>
+          </div>
+          <div class="header-pill">Neural Assistant</div>
+        </div>
+
+        <div id="chatBox" class="chat-box">
+          <div class="welcome">
+            <div class="welcome-title">Query dokumenmu</div>
+            Masukkan pertanyaan, sistem akan mengambil konteks paling relevan dari vector store.
+            <div class="welcome-metrics">
+              <div class="welcome-metric">
+                <strong>RAG Chat</strong>
+                <span>Jawaban dari Qdrant</span>
+              </div>
+              <div class="welcome-metric">
+                <strong>Source Trace</strong>
+                <span>Sumber otomatis</span>
+              </div>
+              <div class="welcome-metric">
+                <strong>Testing Log</strong>
+                <span>Riwayat tersimpan</span>
+              </div>
+            </div>
+            <div class="prompt-grid">
+              <button class="prompt-chip" onclick="usePrompt('Ringkas isi dokumen utama dalam 5 poin.')">Ringkas 5 poin</button>
+              <button class="prompt-chip" onclick="usePrompt('Apa saja informasi penting dari sumber yang tersedia?')">Info penting</button>
+              <button class="prompt-chip" onclick="usePrompt('Tampilkan jawaban beserta sumber dokumennya.')">Dengan sumber</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-input-area">
+          <textarea
+            id="queryInput"
+            placeholder="Tulis pertanyaan di sini..."
+            onkeydown="handleKeyDown(event)"
+          ></textarea>
+          <button id="sendBtn" class="primary" onclick="sendMessage()">Kirim</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- INGEST PAGE -->
+    <section id="ingestPage" class="page">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h1>Ingest Dokumen</h1>
+            <p>Upload file .txt, .pdf, .docx, .mp3, .wav, .m4a untuk dimasukkan ke Qdrant.</p>
+          </div>
+          <div class="header-pill">Document Pipeline</div>
+        </div>
+
+        <div class="content">
+          <div class="upload-box">
+            <h2>Upload Knowledge File</h2>
+            <p>Pilih satu file, lalu sistem akan mengekstrak teks, membuat chunk, embedding, dan menyimpan ke Qdrant.</p>
+            <div class="file-tags">
+              <span class="file-tag">.txt</span>
+              <span class="file-tag">.pdf</span>
+              <span class="file-tag">.docx</span>
+              <span class="file-tag">.mp3</span>
+              <span class="file-tag">.wav</span>
+              <span class="file-tag">.m4a</span>
+              <span class="file-tag">.aac</span>
+              <span class="file-tag">.ogg</span>
+              <span class="file-tag">.flac</span>
+            </div>
+
+            <div class="format-help">
+              <div class="format-help-item">
+                <strong>Dokumen teks</strong>
+                .txt, .pdf, .docx akan diekstrak menjadi teks lalu dipotong menjadi chunk.
+              </div>
+              <div class="format-help-item">
+                <strong>Audio</strong>
+                .mp3, .wav, .m4a, .aac, .ogg, .flac akan ditranskrip dulu sebelum dibuat embedding.
+              </div>
+            </div>
+
+            <input
+              type="file"
+              id="fileInput"
+              accept=".txt,.pdf,.docx,.mp3,.wav,.m4a,.aac,.ogg,.flac"
+            />
+
+            <br />
+
+            <button id="uploadBtn" class="primary" onclick="uploadAndIngest()">Upload & Ingest</button>
+          </div>
+
+          <h3>Log Proses</h3>
+          <div id="ingestLog" class="log-box">Belum ada proses ingest.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KNOWLEDGE PAGE -->
+    <section id="knowledgePage" class="page">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h1>Knowledge Base</h1>
+            <p>Daftar file yang sudah tersimpan sebagai vector di Qdrant.</p>
+          </div>
+          <div class="header-pill">Vector Store</div>
+        </div>
+
+        <div class="content">
+          <button class="small-btn" onclick="loadKnowledgeBase()">Refresh Data</button>
+
+          <div class="summary-grid">
+            <div class="summary-card">
+              <h3>Collection</h3>
+              <p id="collectionName">-</p>
+            </div>
+
+            <div class="summary-card">
+              <h3>Total File</h3>
+              <p id="totalFiles">0</p>
+            </div>
+
+            <div class="summary-card">
+              <h3>Total Chunk</h3>
+              <p id="totalChunks">0</p>
+            </div>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Nama File</th>
+                <th>Tipe</th>
+                <th>Jumlah Chunk</th>
+                <th>Transkrip</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="knowledgeTable">
+              <tr>
+                <td colspan="5">Klik Refresh Data untuk memuat knowledge base.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTORY PAGE -->
+<section id="historyPage" class="page">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h1>Riwayat Pengujian</h1>
+        <p>Daftar pertanyaan, jawaban, sumber dokumen, waktu eksekusi, dan status pengujian chatbot.</p>
+      </div>
+      <div class="header-pill">Audit Trail</div>
+    </div>
+
+    <div class="content">
+      <button class="small-btn" onclick="loadTestingHistory()">Refresh Riwayat</button>
+      <button class="small-btn" style="background:#dc2626;" onclick="clearTestingHistory()">Hapus Riwayat</button>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Waktu</th>
+            <th>Pertanyaan</th>
+            <th>Jawaban</th>
+            <th>Sumber</th>
+            <th>Chunk</th>
+            <th>Retrieval</th>
+            <th>Generate</th>
+            <th>Waktu Eksekusi</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="historyTable">
+          <tr>
+            <td colspan="9">Klik Refresh Riwayat untuk memuat data.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+  </main>
+
+  <script>
+    const chatBox = document.getElementById("chatBox");
+    const input = document.getElementById("queryInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const loginForm = document.getElementById("loginForm");
+    const loginBtn = document.getElementById("loginBtn");
+    const loginError = document.getElementById("loginError");
+    const usernameInput = document.getElementById("usernameInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const userInfo = document.getElementById("userInfo");
+    const AUTH_TOKEN_KEY = "rag_chatbot_auth_token";
+    let authToken = localStorage.getItem(AUTH_TOKEN_KEY) || "";
+
+    function setAuthenticated(username) {
+      document.body.classList.add("is-authenticated");
+      userInfo.innerText = username ? "Login sebagai " + username : "Login aktif";
+      input.focus();
+    }
+
+    function setLoggedOut(message = "") {
+      authToken = "";
+      localStorage.removeItem(AUTH_TOKEN_KEY);
+      document.body.classList.remove("is-authenticated");
+      loginError.innerText = message;
+      passwordInput.value = "";
+      usernameInput.focus();
+    }
+
+    function logout() {
+      setLoggedOut("Sesi sudah keluar.");
+    }
+
+    async function authFetch(url, options = {}) {
+      const headers = new Headers(options.headers || {});
+      if (authToken) {
+        headers.set("Authorization", "Bearer " + authToken);
+      }
+
+      const response = await fetch(url, {
+        ...options,
+        headers
+      });
+
+      if (response.status === 401) {
+        setLoggedOut("Sesi login berakhir. Silakan masuk lagi.");
+        throw new Error("Login diperlukan");
+      }
+
+      return response;
+    }
+
+    async function checkExistingSession() {
+      if (!authToken) {
+        setLoggedOut("");
+        return;
+      }
+
+      try {
+        const response = await authFetch("/auth/me");
+        const data = await response.json();
+        setAuthenticated(data.username);
+      } catch (error) {
+        setLoggedOut("");
+      }
+    }
+
+    loginForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      loginError.innerText = "";
+      loginBtn.disabled = true;
+      loginBtn.innerText = "Memeriksa...";
+
+      try {
+        const response = await fetch("/auth/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            username: usernameInput.value.trim(),
+            password: passwordInput.value
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          loginError.innerText = data.detail || "Login gagal.";
+          return;
+        }
+
+        authToken = data.token;
+        localStorage.setItem(AUTH_TOKEN_KEY, authToken);
+        setAuthenticated(data.username);
+      } catch (error) {
+        loginError.innerText = "Gagal menghubungi server.";
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.innerText = "Masuk";
+      }
+    });
+
+    checkExistingSession();
+
+    function showPage(page, button) {
+      document.querySelectorAll(".page").forEach((el) => {
+        el.classList.remove("active");
+      });
+
+      document.querySelectorAll(".menu-btn").forEach((el) => {
+        el.classList.remove("active");
+      });
+
+      document.getElementById(page + "Page").classList.add("active");
+      button.classList.add("active");
+    }
+
+    function scrollToBottom() {
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function clearWelcomeMessage() {
+      const welcome = document.querySelector(".welcome");
+      if (welcome) {
+        welcome.remove();
+      }
+    }
+
+    function cleanAnswerText(text) {
+      return String(text || "")
+        .replace(/!\[.*?\]\(.*?\)/g, "")
+        .replace(/\*\*(.*?)\*\*/g, "$1")
+        .replace(/\*(.*?)\*/g, "$1")
+        .replace(/__(.*?)__/g, "$1")
+        .replace(/_(.*?)_/g, "$1")
+        .replace(/^#{1,6}\s+/gm, "")
+        .replace(/^\s*[-*]\s+/gm, "")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+    }
+
+    function addMessage(sender, text, meta = null, isTyping = false, images = []) {
+      clearWelcomeMessage();
+
+      const row = document.createElement("div");
+      row.className = `message-row ${sender}`;
+
+      const bubble = document.createElement("div");
+      bubble.className = `message ${sender}`;
+
+      if (isTyping) {
+        bubble.classList.add("typing");
+      }
+
+      const textDiv = document.createElement("div");
+      textDiv.innerText = text;
+      bubble.appendChild(textDiv);
+
+      if (images && images.length > 0) {
+        const imageGrid = document.createElement("div");
+        imageGrid.className = "image-grid";
+
+        images.forEach((url) => {
+          const link = document.createElement("a");
+          link.href = url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+
+          const img = document.createElement("img");
+          img.src = url;
+          img.alt = "Hasil gambar";
+          img.loading = "lazy";
+
+          link.appendChild(img);
+          imageGrid.appendChild(link);
+        });
+
+        bubble.appendChild(imageGrid);
+      }
+
+      if (meta) {
+        const metaDiv = document.createElement("div");
+        metaDiv.className = "meta";
+        metaDiv.innerText = meta;
+        bubble.appendChild(metaDiv);
+      }
+
+      row.appendChild(bubble);
+      chatBox.appendChild(row);
+      scrollToBottom();
+
+      return row;
+    }
+
+    async function sendMessage() {
+      const query = input.value.trim();
+
+      if (!query) {
+        return;
+      }
+
+      addMessage("user", query);
+      input.value = "";
+      input.style.height = "52px";
+
+      sendBtn.disabled = true;
+      sendBtn.innerText = "Proses...";
+
+      const typingBubble = addMessage("bot", "Sedang memproses jawaban...", null, true);
+
+      try {
+        const response = await authFetch("/webhook", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ query: query })
+        });
+
+        const data = await response.json();
+
+        typingBubble.remove();
+
+        if (data.error) {
+          addMessage("bot", "Terjadi error:\n" + data.error);
+          return;
+        }
+
+        const sources = data.sources && data.sources.length > 0
+          ? data.sources.join(", ")
+          : "Tidak ada sumber";
+
+        const meta =
+          "Sumber: " + sources +
+          " | Chunks: " + (data.chunks_found ?? "-") +
+          " | Retrieval: " + (data.retrieval_time ?? "-") + " detik" +
+          " | Generate: " + (data.generation_time ?? "-") + " detik" +
+          " | Total: " + (data.execution_time ?? "-") + " detik";
+
+        const answerText = cleanAnswerText(data.answer || "Tidak ada jawaban.");
+
+        addMessage("bot", answerText, meta, false, data.images || []);
+
+      } catch (error) {
+        typingBubble.remove();
+        addMessage("bot", "Gagal menghubungi server:\n" + error);
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.innerText = "Kirim";
+        input.focus();
+      }
+    }
+
+    function handleKeyDown(event) {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+      }
+    }
+
+    function usePrompt(text) {
+      input.value = text;
+      input.focus();
+      input.style.height = "52px";
+      input.style.height = Math.min(input.scrollHeight, 130) + "px";
+    }
+
+    input.addEventListener("input", function () {
+      this.style.height = "52px";
+      this.style.height = Math.min(this.scrollHeight, 130) + "px";
+    });
+
+    async function uploadAndIngest() {
+      const fileInput = document.getElementById("fileInput");
+      const uploadBtn = document.getElementById("uploadBtn");
+      const logBox = document.getElementById("ingestLog");
+
+      if (!fileInput.files || fileInput.files.length === 0) {
+        alert("Pilih file terlebih dahulu.");
+        return;
+      }
+
+      const file = fileInput.files[0];
+      const formData = new FormData();
+      formData.append("file", file);
+
+      uploadBtn.disabled = true;
+      uploadBtn.innerText = "Memproses...";
+      logBox.innerText = "Mengupload file dan membuat job ingest...\n";
+
+      try {
+        const response = await authFetch("/ingest/upload", {
+          method: "POST",
+          body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          logBox.innerText += "\n[ERROR] " + (data.detail || "Gagal upload file.");
+          uploadBtn.disabled = false;
+          uploadBtn.innerText = "Upload & Ingest";
+          return;
+        }
+
+        logBox.innerText += "\n[OK] Job dibuat: " + data.job_id + "\n";
+        logBox.innerText += "[INFO] Memantau proses ingest...\n\n";
+
+        await pollIngestStatus(data.job_id);
+
+      } catch (error) {
+        logBox.innerText += "\n[ERROR] " + error;
+      } finally {
+        uploadBtn.disabled = false;
+        uploadBtn.innerText = "Upload & Ingest";
+      }
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+
+    async function pollIngestStatus(jobId) {
+      const logBox = document.getElementById("ingestLog");
+
+      while (true) {
+        const response = await authFetch("/ingest/status/" + jobId);
+        const data = await response.json();
+
+        const logs = data.logs || [];
+
+        logBox.innerText =
+          "Job ID: " + jobId + "\n" +
+          "File: " + data.file + "\n" +
+          "Status: " + data.status + "\n\n" +
+          logs.join("\n");
+
+        logBox.scrollTop = logBox.scrollHeight;
+
+        if (
+          data.status === "success" ||
+          data.status === "skipped" ||
+          data.status === "error"
+        ) {
+          await loadKnowledgeBase();
+          break;
+        }
+
+        await sleep(5000);
+      }
+    }
+
+    async function loadKnowledgeBase() {
+      const collectionName = document.getElementById("collectionName");
+      const totalFiles = document.getElementById("totalFiles");
+      const totalChunks = document.getElementById("totalChunks");
+      const table = document.getElementById("knowledgeTable");
+
+      table.innerHTML = `
+        <tr>
+          <td colspan="5">Memuat data...</td>
+        </tr>
+      `;
+
+      try {
+        const response = await authFetch("/knowledge-base");
+        const data = await response.json();
+
+        collectionName.innerText = data.collection || "-";
+        totalFiles.innerText = data.total_files ?? 0;
+        totalChunks.innerText = data.total_chunks ?? 0;
+
+        if (!response.ok || data.status === "error") {
+          table.innerHTML = `
+            <tr>
+              <td colspan="5">${escapeHtml(data.message || data.detail || "Gagal memuat knowledge base.")}</td>
+            </tr>
+          `;
+          return;
+        }
+
+        if (!data.items || data.items.length === 0) {
+          table.innerHTML = `
+            <tr>
+              <td colspan="5">Belum ada data di knowledge base.</td>
+            </tr>
+          `;
+          return;
+        }
+
+        table.innerHTML = "";
+
+        data.items.forEach((item) => {
+          const row = document.createElement("tr");
+          const hasTranscript = Boolean(item.transcript_available);
+          const transcriptText = hasTranscript ? "Tersedia" : "-";
+
+          row.innerHTML = `
+            <td>${escapeHtml(item.source)}</td>
+            <td>${escapeHtml(item.file_type)}</td>
+            <td>${escapeHtml(item.chunks)}</td>
+            <td>${escapeHtml(transcriptText)}</td>
+            <td></td>
+          `;
+
+          const actionCell = row.querySelector("td:last-child");
+          const actionGroup = document.createElement("div");
+          actionGroup.className = "action-group";
+
+          const reingestBtn = document.createElement("button");
+          reingestBtn.className = "action-btn reingest";
+          reingestBtn.innerText = "Re-ingest";
+          reingestBtn.onclick = () => reingestKnowledgeDocument(item.source, reingestBtn);
+          actionGroup.appendChild(reingestBtn);
+
+          const transcriptLink = document.createElement("a");
+          transcriptLink.className = hasTranscript ? "action-btn transcript" : "action-btn disabled";
+          transcriptLink.innerText = "Transkrip";
+
+          if (hasTranscript) {
+            transcriptLink.href = "#";
+            transcriptLink.onclick = (event) => {
+              event.preventDefault();
+              downloadTranscript(item.source);
+            };
+          }
+
+          actionGroup.appendChild(transcriptLink);
+
+          const deleteBtn = document.createElement("button");
+          deleteBtn.className = "danger-btn";
+          deleteBtn.innerText = "Hapus";
+          deleteBtn.onclick = () => deleteKnowledgeDocument(item.source, deleteBtn);
+          actionGroup.appendChild(deleteBtn);
+
+          actionCell.appendChild(actionGroup);
+
+          table.appendChild(row);
+        });
+
+      } catch (error) {
+        table.innerHTML = `
+          <tr>
+            <td colspan="5">Gagal memuat data: ${escapeHtml(error)}</td>
+          </tr>
+        `;
+      }
+    }
+
+    async function downloadTranscript(filename) {
+      try {
+        const response = await authFetch(`/knowledge-base/${encodeURIComponent(filename)}/transcript`);
+
+        if (!response.ok) {
+          const data = await response.json();
+          alert("Gagal mengunduh transkrip: " + (data.detail || "Terjadi error."));
+          return;
+        }
+
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename + ".transcript.txt";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      } catch (error) {
+        alert("Gagal mengunduh transkrip: " + error);
+      }
+    }
+
+    async function deleteKnowledgeDocument(filename, button) {
+      const confirmDelete = confirm(
+        `Yakin ingin menghapus dokumen "${filename}" dari knowledge base?`
+      );
+
+      if (!confirmDelete) {
+        return;
+      }
+
+      button.disabled = true;
+      button.innerText = "Menghapus...";
+
+      try {
+        const response = await authFetch(`/knowledge-base/${encodeURIComponent(filename)}`, {
+          method: "DELETE"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          alert("Gagal menghapus dokumen: " + (data.detail || "Terjadi error."));
+          return;
+        }
+
+        await loadKnowledgeBase();
+
+      } catch (error) {
+        alert("Gagal menghapus dokumen: " + error);
+      } finally {
+        button.disabled = false;
+        button.innerText = "Hapus";
+      }
+    }
+
+    async function reingestKnowledgeDocument(filename, button) {
+      const confirmReingest = confirm(
+        `Re-ingest dokumen "${filename}"?\n\nChunk lama akan diganti dengan hasil ingest terbaru dari file lokal.`
+      );
+
+      if (!confirmReingest) {
+        return;
+      }
+
+      button.disabled = true;
+      button.innerText = "Memulai...";
+
+      const logBox = document.getElementById("ingestLog");
+      logBox.innerText = "Membuat job re-ingest...\n";
+
+      try {
+        const response = await authFetch(`/knowledge-base/${encodeURIComponent(filename)}/reingest`, {
+          method: "POST"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          alert("Gagal memulai re-ingest: " + (data.detail || "Terjadi error."));
+          return;
+        }
+
+        showPage("ingest", document.querySelector(".menu-btn:nth-of-type(2)"));
+
+        logBox.innerText += "\n[OK] Job dibuat: " + data.job_id + "\n";
+        logBox.innerText += "[INFO] Memantau proses re-ingest...\n\n";
+
+        await pollIngestStatus(data.job_id);
+
+      } catch (error) {
+        alert("Gagal memulai re-ingest: " + error);
+      } finally {
+        button.disabled = false;
+        button.innerText = "Re-ingest";
+      }
+    }
+
+    function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+
+async function loadTestingHistory() {
+  const table = document.getElementById("historyTable");
+
+  table.innerHTML = `
+    <tr>
+      <td colspan="9">Memuat riwayat...</td>
+    </tr>
+  `;
+
+  try {
+    const response = await authFetch("/testing-history");
+    const data = await response.json();
+
+    if (!data.items || data.items.length === 0) {
+      table.innerHTML = `
+        <tr>
+          <td colspan="9">Belum ada riwayat pengujian.</td>
+        </tr>
+      `;
+      return;
+    }
+
+    table.innerHTML = "";
+
+    data.items.forEach((item) => {
+      const row = document.createElement("tr");
+
+      const sources = item.sources && item.sources.length > 0
+        ? item.sources.join(", ")
+        : "-";
+
+      const statusText = item.status === "success" ? "Berhasil" : "Error";
+      const answerText = item.error || item.answer || "-";
+
+      row.innerHTML = `
+        <td>${escapeHtml(item.timestamp)}</td>
+        <td>${escapeHtml(item.query)}</td>
+        <td>${escapeHtml(answerText)}</td>
+        <td>${escapeHtml(sources)}</td>
+        <td>${escapeHtml(item.chunks_found)}</td>
+        <td>${escapeHtml(item.retrieval_time ?? "-")} detik</td>
+        <td>${escapeHtml(item.generation_time ?? "-")} detik</td>
+        <td>${escapeHtml(item.execution_time)} detik</td>
+        <td>${escapeHtml(statusText)}</td>
+      `;
+
+      table.appendChild(row);
+    });
+
+  } catch (error) {
+    table.innerHTML = `
+      <tr>
+        <td colspan="9">Gagal memuat riwayat: ${escapeHtml(error)}</td>
+      </tr>
+    `;
+  }
+}
+
+
+async function clearTestingHistory() {
+  const confirmDelete = confirm("Yakin ingin menghapus seluruh riwayat pengujian?");
+
+  if (!confirmDelete) {
+    return;
+  }
+
+  try {
+    await authFetch("/testing-history", {
+      method: "DELETE"
+    });
+
+    await loadTestingHistory();
+
+  } catch (error) {
+    alert("Gagal menghapus riwayat: " + error);
+  }
+}
+  </script>
+</body>
+</html>
